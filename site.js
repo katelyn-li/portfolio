@@ -1,3 +1,25 @@
+// On phones the links fold into a Menu button. Without this script they stay in a row.
+{
+  const nav = document.querySelector('.nav'), list = nav.querySelector('ul'), button = document.createElement('button');
+  list.id = 'menu';
+  button.type = 'button';
+  button.className = 'menu-button';
+  button.setAttribute('aria-controls', 'menu');
+  button.setAttribute('aria-label', 'Menu');
+  button.innerHTML = '<i></i>';
+  const set = open => { nav.classList.toggle('open', open); button.setAttribute('aria-expanded', open); };
+  const isOpen = () => nav.classList.contains('open');
+  set(false);
+  list.before(button);
+  nav.classList.add('folds');
+  button.addEventListener('click', () => { nav.classList.add('moves'); set(!isOpen()); });
+  list.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) { set(false); button.focus(); } });
+  document.addEventListener('pointerdown', e => { if (!nav.contains(e.target)) set(false); });
+  nav.addEventListener('focusout', e => { if (e.relatedTarget && !nav.contains(e.relatedTarget)) set(false); });
+  matchMedia('(max-width:600px)').addEventListener('change', () => set(false));
+}
+
 // Plays each prototype clip while it is on screen. Clicking a clip pauses or resumes it.
 // People who ask their device for less motion get a still image until they click.
 {
@@ -5,7 +27,7 @@
   for (const video of document.querySelectorAll('.clip video, video.loop')) {
     let stopped = calm;
     const play = () => video.play().catch(() => {});
-    if (!video.closest('a')) video.addEventListener('click', () => { stopped = !video.paused; stopped ? video.pause() : play(); });
+    if (!video.closest('a, button')) video.addEventListener('click', () => { stopped = !video.paused; stopped ? video.pause() : play(); });
     new IntersectionObserver(all => { const e = all.at(-1); if (e.isIntersecting && !stopped) play(); else if (!e.isIntersecting) video.pause(); }, { threshold: .4 }).observe(video);
   }
 }
@@ -91,3 +113,104 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
     }, { threshold: .1 });
     seen.observe(project);
   }
+
+// Playground: click a picture to see all of it, larger. Arrow keys and swipes move between them,
+// except while someone has pinched to zoom, when a swipe moves around the picture instead
+{const viewer=document.querySelector('.viewer');
+if(viewer){
+  const pieces=[...document.querySelectorAll('.zoom')],holder=viewer.querySelector('.big-picture'),caption=viewer.querySelector('figcaption');
+  let now=0,startX=null;
+  const show=i=>{
+    now=(i+pieces.length)%pieces.length;
+    const thumb=pieces[now].firstElementChild,big=thumb.cloneNode(true),item=pieces[now].parentElement;
+    // some pieces have a fuller picture to open than the one in the grid
+    const {full,size}=pieces[now].dataset;
+    if(full){big.src=full;[big.width,big.height]=size.split(' ')}
+    big.removeAttribute('loading');big.removeAttribute('style');big.removeAttribute('class');
+    const w=big.getAttribute('width'),h=big.getAttribute('height');
+    viewer.style.setProperty('--w',w);viewer.style.setProperty('--h',h);
+    holder.replaceChildren(big);
+    viewer.classList.toggle('tall',h/w>1.5);viewer.scrollTop=0;
+    if(big.play){big.muted=true;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)big.play().catch(()=>{})}
+    const name=document.createElement('b');name.textContent=item.querySelector('h2').textContent;
+    caption.replaceChildren(name,item.querySelector('p').textContent);
+  };
+  pieces.forEach((b,i)=>b.addEventListener('click',()=>{show(i);viewer.showModal()}));
+  viewer.querySelector('.prev').addEventListener('click',()=>show(now-1));
+  viewer.querySelector('.next').addEventListener('click',()=>show(now+1));
+  viewer.addEventListener('click',e=>{if(e.target===viewer||e.target.closest('.shut'))viewer.close()});
+  viewer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(now-1);if(e.key==='ArrowRight')show(now+1)});
+  viewer.addEventListener('touchstart',e=>{startX=e.touches.length===1&&!(window.visualViewport?.scale>1.05)?e.touches[0].clientX:null},{passive:true});
+  viewer.addEventListener('touchend',e=>{if(startX===null)return;const d=e.changedTouches[0].clientX-startX;startX=null;if(Math.abs(d)>50)show(now+(d<0?1:-1))});
+  viewer.addEventListener('close',()=>{holder.replaceChildren();pieces[now].focus()});
+}}
+
+// A button in the corner scrolls back up. It shows after a screen of scrolling, or at the end of a short page.
+{
+  const up = document.createElement('button');
+  up.type = 'button';
+  up.className = 'up';
+  up.setAttribute('aria-label', 'Back to top');
+  up.innerHTML = '<svg viewBox="0 0 18 24" aria-hidden="true"><path d="M9.3 22.5C8.6 16.5 9.7 9.5 9 2M2.2 9.3C4.9 7.2 7.3 4.9 9 1.8 10.7 4.7 13 6.9 16 8.7"/></svg>';
+  document.body.append(up);
+  up.addEventListener('click', () => {
+    scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    document.querySelector('.logo').focus({ preventScroll: true });
+  });
+  const check = () => {
+    const end = document.documentElement.scrollHeight - innerHeight;
+    up.classList.toggle('on', scrollY > innerHeight || (scrollY > 200 && scrollY > end - 40));
+  };
+  addEventListener('scroll', check, { passive: true });
+  check();
+}
+
+// Petting the dog on the home page: a click, a tap, Enter, or stroking it with
+// the mouse. It wags its tail, sends up a heart and says something new.
+{
+  const dog = document.querySelector('.dog');
+  if (dog) {
+    // It only walks in once per visit (or on a refresh). After that it is already
+    // waiting, and tells people to scroll down straight away.
+    const welcome = () => {
+      dog.classList.remove('met', 'petted', 'home');
+      dog.offsetWidth;
+      dog.classList.add('home');
+    };
+    try {
+      if (sessionStorage.dogWalked && performance.getEntriesByType('navigation')[0]?.type !== 'reload') welcome();
+      sessionStorage.dogWalked = 'yes';
+    } catch {}
+    addEventListener('pageshow', e => { if (e.persisted) { words.textContent = hello; welcome(); } });
+
+    const button = dog.querySelector('button'), words = dog.querySelector('b'), status = dog.querySelector('i');
+    const hello = words.textContent, thanks = ['Aww, thanks, woof!', 'More pets, woof!', 'Best day ever, woof!'];
+    let pets = 0, last = 0, calm;
+    const pet = () => {
+      last = Date.now();
+      words.textContent = status.textContent = thanks[pets++ % thanks.length];
+      dog.classList.add('met', 'petted');
+      button.querySelector('.love')?.remove();
+      button.insertAdjacentHTML('beforeend', '<img class="love" src="img/heart.svg" alt="" width="36" height="34">');
+      clearTimeout(calm);
+      calm = setTimeout(() => {
+        dog.classList.remove('petted');
+        button.querySelector('.love')?.remove();
+        status.textContent = '';
+        calm = setTimeout(() => words.textContent = hello, 250);
+      }, 2200);
+    };
+    button.addEventListener('click', pet);
+    // stroking: the mouse goes back and forth over the dog
+    let x = 0, way = 0, turns = 0;
+    button.addEventListener('pointerenter', e => { x = e.clientX; way = turns = 0; });
+    button.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || Math.abs(e.clientX - x) < 8) return;
+      const now = Math.sign(e.clientX - x);
+      x = e.clientX;
+      if (way && now !== way) turns++;
+      way = now;
+      if (turns > 2 && Date.now() - last > 1500) { turns = 0; pet(); }
+    });
+  }
+}

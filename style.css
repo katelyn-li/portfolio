@@ -40,7 +40,9 @@ a:focus-visible{outline:3px solid var(--orange);outline-offset:5px;border-radius
 .nav div{display:flex;align-items:center;justify-content:space-between;height:80px;width:calc(100% - 200px);margin-inline:auto}
 .nav ul{display:flex;gap:90px;list-style:none;font:16px/1.2 var(--serif)}
 .nav ul a{display:block;padding:14px 0;text-decoration:none;white-space:nowrap}
-.nav ul a:hover,.nav ul a[aria-current]{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:2px;text-underline-offset:6px}
+.nav li span{position:relative;display:inline-block}
+.nav li svg{position:absolute;left:0;top:calc(100% + 1px);width:100%;height:6px;overflow:visible;fill:none;stroke:var(--orange);stroke-width:2;stroke-linecap:round;stroke-dasharray:1 2;stroke-dashoffset:1;visibility:hidden;transition:stroke-dashoffset .25s ease-in,visibility 0s .25s}
+.nav li a:is(:hover,:focus-visible,[aria-current]) svg{stroke-dashoffset:0;visibility:visible;transition:stroke-dashoffset .5s ease-out} /* draws itself in, left to right */
 .logo img{width:33px;height:48px;transition:transform .3s ease-out}
 .logo:hover img{transform:rotate(10deg)}
 @media(max-width:1439px){.nav div{width:calc(100% - 120px)}}
@@ -55,14 +57,23 @@ a:focus-visible{outline:3px solid var(--orange);outline-offset:5px;border-radius
 .dog::before{content:"";position:absolute;inset:-28px} /* the dog also reacts when the pointer is close by */
 .dog span{position:absolute;left:-85px;top:-34px;font:500 18px/1.2 var(--sans);color:var(--orange);white-space:nowrap;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none}
 .dog svg{position:absolute;left:70px;top:29px;width:14px;fill:none;stroke:currentColor;stroke-linecap:round}
-.dog:hover span,.dog:focus span{opacity:1;transform:none}
+.dog span b{font-weight:inherit;color:inherit}
+.dog:hover span,.dog:has(:focus-visible) span,.dog.petted span{opacity:1;transform:none}
+.dog button{position:relative;display:block;padding:0;border:0;background:none;cursor:grab;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.dog button:active{cursor:grabbing}
+.dog button:focus-visible{outline:3px solid var(--orange);outline-offset:8px;border-radius:6px}
+/* the same drawing twice, cut along the dog's back, so the tail can wag on its own */
+.dog img{display:block;user-select:none;-webkit-user-drag:none;clip-path:polygon(0 0,87.5% 0,87.5% 38.5%,88.6% 42%,89.8% 46.5%,89.8% 49%,100% 49%,100% 100%,0 100%)}
+.dog .tail{position:absolute;inset:0;clip-path:polygon(86.8% 0,100% 0,100% 49%,89.4% 49%,89.2% 46.5%,88% 42%,86.8% 38.5%);transform-origin:88.5% 42%}
+.dog .love{position:absolute;left:86px;top:-8px;width:20px;height:auto;clip-path:none;pointer-events:none;animation:love 1.4s ease-out forwards}
+.dog i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .cases{width:min(1120px,84%);margin:120px auto 0}
 .project{margin-bottom:100px}
 .project:last-child{margin-bottom:40px}
 .project header{display:grid;grid-template-columns:1fr 537px;margin-bottom:27px}
-.project h2{line-height:1.2}
-.project h2 a{color:var(--text);text-decoration:none;transition:color .15s}
-.project h2 a:hover{color:var(--orange)}
+.project h3{color:var(--ink);font:400 32px/1.2 var(--serif);text-wrap:balance}
+.project h3 a{color:var(--text);text-decoration:none;transition:color .15s}
+.project h3 a:hover{color:var(--orange)}
 .project p{grid-area:1/2/3;line-height:28px}
 .project .tags{margin-top:20px;gap:8px 15px}
 .shot{--u:11.2px;display:grid;grid-template-columns:100%;place-items:center;height:603px;border-radius:14px;overflow:hidden;background:#d6c8ff;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
@@ -74,18 +85,33 @@ a:focus-visible{outline:3px solid var(--orange);outline-offset:5px;border-radius
 .shot-omo video{display:block;width:100%;height:auto;border-radius:calc(var(--u)*2.75)}
 /* everything arrives with a small rise, the case studies as they are scrolled to */
 @keyframes rise{from{opacity:0;transform:translateY(20px)}}
-.hero h1,.hero p,.dog{animation:rise .6s ease-out backwards}
+.hero h1,.hero p{animation:rise .6s ease-out backwards}
 .hero p{animation-delay:.25s}
-.dog{animation-delay:.5s}
+/* once the words are in, the dog walks in from the right, says its line, and goes quiet until it is hovered */
+main{overflow-x:clip} /* the dog starts off screen, without making the page wider */
+.dog{--from:calc(15vw + 150px);animation:walk 2.4s 1s cubic-bezier(.3,.3,.5,1) backwards}
+.dog button{animation:step .3s 1s ease-in-out 8 alternate}
+.dog span{animation:say 4s 3.5s backwards}
+@keyframes walk{from{transform:translateX(var(--from))}}
+@keyframes step{to{transform:translateY(-3px) rotate(-1.5deg)}}
+.dog.home,.dog.home button{animation:none} /* coming back to the page: already here, and says its line right away */
+.dog.home span{animation:say 4s .5s backwards}
+.dog.met :is(button,span){animation:none}
+.dog button:hover .tail{animation:wag .28s ease-in-out infinite alternate}
+.dog.petted .tail{animation:wag .13s ease-in-out infinite alternate}
+.dog.petted button{animation:step .22s ease-in-out 4 alternate}
+@keyframes wag{from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}
+@keyframes love{from{opacity:0;transform:scale(.5)}25%{opacity:1}to{opacity:0;transform:translateY(-34px) rotate(10deg)}}
+@keyframes say{0%,100%{opacity:0;transform:translateY(6px)}8%,90%{opacity:1;transform:none}}
 .project{transition:opacity .6s ease-out,transform .6s ease-out}
 .project.wait{opacity:0;transform:translateY(20px)}
 @media(max-width:1439px){
   .hero{width:calc(100% - 200px);height:64vh;min-height:440px}
   .hero h1{font-size:90px}
   .hero p{font-size:20px;max-width:553px;margin-top:16px}
-  .dog{margin-bottom:10px}
+  .dog{--from:260px;margin-bottom:10px}
   .cases{width:84%;margin-top:80px}
-  .project{margin-bottom:118px}
+  .project{margin-bottom:100px}
   .project:last-child{margin-bottom:calc(86px - clamp(48px,6vw,80px))}
   .project header{display:block;margin-bottom:25px}
   .project p{max-width:443px;margin-top:15px}
@@ -94,11 +120,11 @@ a:focus-visible{outline:3px solid var(--orange);outline-offset:5px;border-radius
 @media(max-width:809px){
   .hero{justify-content:flex-start;width:auto;height:auto;min-height:402px;margin:98px 40px 0}
   .hero h1{font-size:clamp(52px,16.4vw,64px)}
-  .dog{align-self:center;margin:72px 40px 0 0}
+  .dog{--from:calc(50vw + 80px);align-self:center;margin:72px 40px 0 0}
   .cases{width:auto;margin:64px 40px 0}
   .project{margin-bottom:70px}
   .project:last-child{margin-bottom:22px}
-  .project h2{font-size:31px}
+  .project h3{font-size:31px}
   .project p{font-size:20px;margin-top:10px}
   .project .tags{column-gap:10px}
   .shot{--u:8.9px;height:450px}
@@ -107,7 +133,8 @@ a:focus-visible{outline:3px solid var(--orange);outline-offset:5px;border-radius
   .shot-crew video{width:387px;max-width:none;border-radius:0}
 }
 @media(prefers-reduced-motion:reduce){
-  .hero h1,.hero p,.dog{animation:none}
+  .hero h1,.hero p,.dog,.dog button,.dog span,.dog .tail,.dog button:hover .tail,.dog.petted :is(button,.tail),.dog.home span{animation:none}
+  .dog .love{animation:none;top:-24px}
   .dog span,.shot,.logo img{transition:none}
 }
 .tags{display:flex;flex-wrap:wrap;gap:8px 12px;list-style:none;margin-top:12px}
@@ -226,13 +253,27 @@ figcaption{font-size:16px;margin-top:16px;text-align:center}
 }
 
 /* footer */
-.contact{text-align:center;padding:clamp(48px,6vw,80px) 0 52px}
-.contact h2{font:500 24px/1.2 var(--sans)}
-.contact ul{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 54px;list-style:none;margin-top:10px}
-.contact a{display:block;padding:9px 0;text-decoration:none}
-.contact a:hover{color:var(--orange)}
+.contact{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 40px;width:min(1120px,84%);margin:clamp(120px,11vw,160px) auto 0;padding-bottom:72px}
+.contact h2{font-size:32px}
+.contact ul{display:flex;gap:4px 36px;list-style:none}
+.contact li a{position:relative;display:block;padding:10px 0;text-decoration:none}
+.contact svg{fill:none;stroke:var(--orange);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.contact li svg{position:absolute;left:0;bottom:8px;width:100%;height:6px;overflow:visible}
+.contact li a:hover{color:var(--rust)}
+.trail{grid-column:1/-1;display:block;width:100%;height:auto;margin-bottom:4px;overflow:visible}
+.trail path{stroke-width:4;stroke-dasharray:.1 12}
+.trail .tip{stroke-width:2.5;stroke-dasharray:none}
+.trail.small{display:none}
 
-@media(max-width:1100px){:root{--gap-section:128px}}
+/* a small floating button, shown after some scrolling */
+.up{position:fixed;right:32px;bottom:32px;z-index:4;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid #0d0d0d26;border-radius:50%;background:#f7f4ee;cursor:pointer;visibility:hidden;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s,visibility .25s,border-color .2s}
+.up.on{visibility:visible;opacity:1;transform:none}
+.up:hover{border-color:var(--rust)}
+.up:focus-visible{outline:3px solid #0d0d0d;outline-offset:-1px} /* dark, so it shows on the paper and on the coloured sections */
+.up svg{width:14px;fill:none;stroke:var(--rust);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.up:hover svg{transform:translateY(-3px)}
+
+@media(max-width:1100px){:root{--gap-section:128px}.contact{padding-bottom:100px}} /* keeps the links above the scroll-up button */
 @media(max-width:900px){
   .cover{grid-template-columns:1fr;gap:32px;min-height:0;padding:48px 20px}
   .feature,.feature:nth-child(even),.persona{grid-template-columns:1fr}
@@ -264,7 +305,6 @@ figcaption{font-size:16px;margin-top:16px;text-align:center}
   .face{margin:24px 0 24px 16px}
   .marks div{border-radius:10px}
   .logo-block img{width:66%}
-  .contact ul{gap:4px 40px;font-size:20px}
 }
 /* omo uses the same layout as Crew. These are its own colours and pictures */
 @font-face{font-family:"Roboto Condensed";src:url(omo-app/fonts/roboto-condensed-latin-wght-normal.woff2);font-weight:100 900}
@@ -438,21 +478,49 @@ figcaption{font-size:16px;margin-top:16px;text-align:center}
 .meet h1{position:relative;width:max-content;max-width:100%;margin-bottom:44px;font-size:32px;line-height:1.2}
 .meet h1 img{position:absolute;left:calc(100% + 7px);top:-17px;width:25px}
 .meet p+p{margin-top:20px}
+.whole{white-space:nowrap}
+/* playground */
+.other{position:relative;width:max-content;margin:100px auto 0;padding-right:57px;font-size:32px;line-height:1.2}
+.other img{position:absolute;right:0;top:0}
 .beliefs{width:min(1080px,100% - 80px);margin:127px auto 70px}
 .beliefs h2{line-height:1;text-align:center}
 .beliefs ul{display:grid;grid-template-columns:repeat(3,1fr);gap:60px;margin-top:87px;list-style:none}
 .beliefs li img{height:72px;width:auto}
 .beliefs h3{margin:24px 0 16px}
-.whole{white-space:nowrap}
-/* playground */
-.other{position:relative;width:max-content;margin:100px auto 0;padding-right:57px;font-size:32px;line-height:1.2}
-.other img{position:absolute;right:0;top:0}
-.works{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:min(900px,73%);margin:131px auto 70px;list-style:none}
-.works img,.works video{display:block;width:100%;height:391px;object-fit:cover;border-radius:12px}
+.works{display:grid;grid-template-columns:1fr 1fr;gap:48px 20px;width:min(900px,73%);margin:131px auto 70px;list-style:none}
+.works img,.works video{display:block;width:100%;height:391px;object-fit:cover}
+.spread{object-position:62% 50%}
+@media(max-width:1200px){.spread{object-position:4% 50%}} /* narrow crops show the statue */
+.zoom{display:block;width:100%;padding:0;border:0;border-radius:12px;overflow:hidden;background:none;cursor:zoom-in;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.zoom:hover{transform:scale(1.025)}
+.zoom:focus-visible{outline:3px solid var(--orange);outline-offset:5px}
+/* the enlarged view. --w and --h are the picture's own size, so it never stretches past it */
+.viewer{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:#fff;overscroll-behavior:contain}
+.viewer::backdrop{background:#0d0d0deb}
+.viewer[open]{display:grid;place-items:center;animation:appear .2s ease-out}
+.viewer figure{--room-x:176px;--room-y:168px;width:min(var(--w)*1px,100vw - var(--room-x),(100dvh - var(--room-y))*var(--w)/var(--h))}
+/* tall pieces fill the width and scroll, so their text can be read */
+.viewer.tall{overflow-y:auto}
+.viewer.tall figure{width:min(var(--w)*1px,1080px,100vw - var(--room-x));margin:76px 0 96px}
+.viewer img,.viewer video{display:block;width:100%;height:auto;aspect-ratio:var(--w)/var(--h);border-radius:12px}
+.viewer figcaption{width:max-content;max-width:calc(100vw - 40px);margin:16px 0 0 50%;transform:translateX(-50%);font-size:16px;line-height:1.4;color:#d9d5cd}
+.viewer figcaption b{display:block;font-size:20px;color:#fff}
+.viewer button{position:fixed;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:#ffffff24;color:#fff;cursor:pointer;transition:background .2s}
+.viewer button:hover{background:#ffffff47}
+.viewer.tall button{background:#0d0d0dc4}
+.viewer.tall button:hover{background:#0d0d0d}
+.viewer button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.viewer button svg{width:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.viewer .shut{top:20px;right:20px}
+.viewer .prev,.viewer .next{top:calc(50% - 24px)}
+.viewer .prev{left:20px}
+.viewer .next{right:20px}
+html:has(.viewer[open]){overflow:hidden}
+@keyframes appear{from{opacity:0}}
 .works h2{margin-top:12px;font:500 24px/1.2 var(--sans)}
 @media(max-width:1439px){
   .meet{grid-template-columns:333fr 336fr;grid-template-rows:minmax(445px,auto);align-content:start;width:min(1007px,71%);min-height:0;margin-inline:auto}
-  .beliefs{width:min(1080px,80.500%);margin-bottom:60px}
+  .beliefs{width:min(1080px,80.5%);margin-bottom:60px}
   .beliefs ul{gap:42px;margin-top:42px}
 }
 @media(max-width:809px){
@@ -466,6 +534,46 @@ figcaption{font-size:16px;margin-top:16px;text-align:center}
   .beliefs ul{grid-template-columns:1fr;gap:35px}
   .other{margin-top:69px;font-size:31px;padding-right:46px}
   .other img{width:32px;height:auto}
-  .works{grid-template-columns:1fr;width:auto;margin:75px 30px 42px}
+  .works{grid-template-columns:1fr;gap:40px;width:auto;margin:75px 30px 42px}
+  .viewer figure{--room-x:32px;--room-y:264px}
+  .viewer .prev,.viewer .next{top:auto;bottom:20px}
+  .viewer .prev{left:calc(50% - 60px)}
+  .viewer .next{right:calc(50% - 60px)}
 }
-@media(prefers-reduced-motion:reduce){.meet{animation:none}}
+@media(prefers-reduced-motion:reduce){.meet,.viewer[open]{animation:none}.zoom{transition:none}}
+
+/* the menu on phones */
+.menu-button{display:none}
+@media(max-width:600px){
+  .menu-button{display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin-right:-11px;padding:0;border:0;background:none;cursor:pointer}
+  .menu-button:focus-visible{outline:3px solid var(--orange);border-radius:6px}
+  .menu-button i{position:relative;width:26px;height:12px}
+  .menu-button i::before,.menu-button i::after{content:"";position:absolute;left:0;width:100%;height:2px;border-radius:2px;background:var(--orange);transition:transform .2s}
+  .menu-button i::before{top:0}
+  .menu-button i::after{bottom:0}
+  .open .menu-button i::before{transform:translateY(5px) rotate(45deg)}
+  .open .menu-button i::after{transform:translateY(-5px) rotate(-45deg)}
+  .nav.open{background:#f7f4ee}
+  .nav.folds ul{position:absolute;top:100%;left:0;right:0;display:block;padding:4px 25px 20px;background:#f7f4ee;box-shadow:0 16px 24px #0000001a;font-size:28px;visibility:hidden;opacity:0;transform:translateY(-8px)}
+  .nav.moves ul{transition:opacity .2s,transform .2s,visibility .2s}
+  .nav.open ul{visibility:visible;opacity:1;transform:none}
+  .nav.folds li+li{border-top:1px solid #0d0d0d1a}
+  .nav.folds ul a{padding:16px 0}
+}
+@media(prefers-reduced-motion:reduce){.nav.moves ul,.menu-button i::before,.menu-button i::after{transition:none}}
+
+/* home: the small label above the projects */
+.label{margin-bottom:56px;padding-bottom:14px;border-bottom:1px solid #0d0d0d26;color:var(--text);font:500 18px/1.2 var(--sans)}
+.label svg{width:14px;margin-right:9px;vertical-align:-1px;fill:none;stroke:var(--orange);stroke-width:2.6;stroke-linecap:round}
+@media(max-width:809px){
+  .label{margin-bottom:40px}
+}
+@media(max-width:809px){
+  .contact{grid-template-columns:1fr;width:auto;margin:112px 40px 0;padding-bottom:88px}
+  .contact h2{font-size:31px}
+  .contact ul{margin-top:12px;font-size:20px;gap:4px 32px}
+    .trail{display:none}
+  .trail.small{display:block;max-width:400px;margin-bottom:16px}
+      .up{right:20px;bottom:20px}
+}
+@media(prefers-reduced-motion:reduce){.nav li svg,.up,.up svg{transition:none!important}}

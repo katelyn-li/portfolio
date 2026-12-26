@@ -16,62 +16,70 @@
 <nav class="nav" aria-label="Main"><div>
   <a class="logo" href="index.html"><img src="img/logo.svg" alt="Katelyn Li, home" width="33" height="48"></a>
   <ul>
-    <li><a href="about.html">About Me</a></li>
-    <li><a href="playground.html" aria-current="page">Playground</a></li>
-    <li><a href="https://drive.google.com/file/d/1JFTkwOml2Ju-NkgLOZO58YmglvPXTqaW/view?usp=sharing">Resume</a></li>
+    <li><a href="about.html"><span>About Me<svg viewBox="0 0 80 8" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M1.5 4.8C6 1.5 9.5 1.7 13 4.4S20.5 7 24.5 4 32 1.7 36 4.5 43.5 6.8 47.5 3.9 55 1.8 59 4.6 67 6.6 78.5 2.8"/></svg></span></a></li>
+    <li><a href="playground.html" aria-current="page"><span>Playground<svg viewBox="0 0 80 8" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M1.5 4.8C6 1.5 9.5 1.7 13 4.4S20.5 7 24.5 4 32 1.7 36 4.5 43.5 6.8 47.5 3.9 55 1.8 59 4.6 67 6.6 78.5 2.8"/></svg></span></a></li>
+    <li><a href="https://drive.google.com/file/d/1JFTkwOml2Ju-NkgLOZO58YmglvPXTqaW/view?usp=sharing"><span>Resume<svg viewBox="0 0 80 8" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M1.5 4.8C6 1.5 9.5 1.7 13 4.4S20.5 7 24.5 4 32 1.7 36 4.5 43.5 6.8 47.5 3.9 55 1.8 59 4.6 67 6.6 78.5 2.8"/></svg></span></a></li>
   </ul>
 </div></nav>
 <main id="main">
 <h1 class="other">Other works!<img src="img/draw-arrow.svg" alt="" width="42" height="69"></h1>
 <ul class="works">
   <li>
-    <img src="img/play-hackville.webp" alt="Hackville 2025 website, with the hackathon’s dates and an about section on dark blue" width="1076" height="1124" loading="lazy">
+    <button class="zoom" aria-label="Enlarge Chengdu Tea App" data-full="img/play-tea-full.webp" data-size="2800 1440"><img src="img/play-tea.webp" alt="Home page of the Chengdu Tea App, with a cup of matcha that starts a new journal entry" width="1350" height="1200"></button>
+    <h2>Chengdu Tea App</h2>
+    <p>Figma</p>
+  </li>
+  <li>
+    <button class="zoom" aria-label="Enlarge Hackville 2025"><img src="img/play-hackville.webp" alt="Hackville 2025 website, with the hackathon’s dates and an about section on dark blue" width="1076" height="1124" loading="lazy"></button>
     <h2>Hackville 2025</h2>
     <p>Figma</p>
   </li>
   <li>
-    <video class="loop" src="img/play-cat.mp4" poster="img/play-cat.webp" width="1280" height="720" muted loop playsinline preload="metadata" aria-label="A purple cat on a windowsill at night, flicking its tail under the moon"></video>
-    <h2>Cat on a Windowsill</h2>
-    <p>Adobe Animate</p>
-  </li>
-  <li>
-    <img src="img/play-anxiety.webp" alt="Dark, shouting shapes rising out of a crying person’s head" width="697" height="715" loading="lazy">
-    <h2>Anxiety Character Illustration</h2>
-    <p>Adobe Illustrator</p>
-  </li>
-  <li>
-    <img src="img/play-mental-health.webp" alt="A person meditating, with hair that grows into a leafy blue cloud" width="580" height="604" loading="lazy">
-    <h2>Mental Health Illustration</h2>
-    <p>Adobe Illustrator</p>
-  </li>
-  <li>
-    <img src="img/play-corruption.webp" alt="Infographic titled Corrupting Influence, with a bar chart on corruption and inequality" width="900" height="790" loading="lazy">
+    <button class="zoom" aria-label="Enlarge Corruption Infographic"><img src="img/play-corruption.webp" alt="Tall infographic titled Corrupting Influence, with charts comparing corruption, inequality and GDP across countries, and four ways to reduce corruption" style="object-position:50% 0" width="2160" height="3840" loading="lazy"></button>
     <h2>Corruption Infographic</h2>
     <p>Figma, Excel</p>
   </li>
   <li>
-    <img src="img/play-broken.webp" alt="Magazine spread titled Broken, with a classical bust and flowers beside two columns of text" width="1224" height="789" loading="lazy">
+    <button class="zoom" aria-label="Enlarge &quot;Broken&quot; Magazine Spread"><img src="img/play-broken.webp" alt="Magazine spread titled Broken, with a classical bust and flowers beside two columns of text" width="2448" height="1584" class="spread" loading="lazy"></button>
     <h2>"Broken" Magazine Spread</h2>
     <p>Adobe InDesign, Adobe Photoshop</p>
   </li>
   <li>
-    <img src="img/play-rilou.webp" alt="Rilou Ink logo: a quill in an ink bottle that holds a sunset over waves" width="911" height="905" loading="lazy">
-    <h2>Rilou Ink Logo</h2>
+    <button class="zoom" aria-label="Enlarge Cat on a Windowsill"><video class="loop" src="img/play-cat.mp4" poster="img/play-cat.webp" width="1920" height="1080" muted loop playsinline preload="metadata" aria-label="A purple cat on a windowsill at night, flicking its tail under the moon"></video></button>
+    <h2>Cat on a Windowsill</h2>
+    <p>Adobe Animate</p>
+  </li>
+  <li>
+    <button class="zoom" aria-label="Enlarge Mental Health Illustration"><img src="img/play-mental-health.webp" alt="A person meditating, with hair that grows into a leafy blue cloud" width="580" height="604" loading="lazy"></button>
+    <h2>Mental Health Illustration</h2>
     <p>Adobe Illustrator</p>
   </li>
   <li>
-    <img src="img/play-bird.webp" alt="Painting of a bluebird perched on a branch" width="566" height="749" loading="lazy">
-    <h2>Acrylic Bird Painting</h2>
-    <p>Acrylic Paint</p>
+    <button class="zoom" aria-label="Enlarge Anxiety Character Illustration"><img src="img/play-anxiety.webp" alt="Dark, shouting shapes rising out of a crying person’s head" width="835" height="1005" style="object-position:50% 100%" loading="lazy"></button>
+    <h2>Anxiety Character Illustration</h2>
+    <p>Adobe Illustrator</p>
+  </li>
+  <li>
+    <button class="zoom" aria-label="Enlarge Fountain Pen"><img src="img/play-pen.webp" alt="Black and white 3D render of a fountain pen drawing a loop on paper" width="960" height="720" style="object-position:22% 50%" loading="lazy"></button>
+    <h2>Fountain Pen</h2>
+    <p>Cinema 4D</p>
   </li>
 </ul>
+<dialog class="viewer" aria-label="Enlarged picture">
+  <figure><div class="big-picture"></div><figcaption aria-live="polite"></figcaption></figure>
+  <button class="prev" aria-label="Previous picture"><svg viewBox="0 0 20 20"><path d="M12.500 4 6.500 10l6 6"/></svg></button>
+  <button class="next" aria-label="Next picture"><svg viewBox="0 0 20 20"><path d="m7.500 4 6 6-6 6"/></svg></button>
+  <button class="shut" aria-label="Close" autofocus><svg viewBox="0 0 20 20"><path d="M4.500 4.500l11 11m0-11-11 11"/></svg></button>
+</dialog>
 </main>
-<footer class="contact wrap">
-  <h2>Interested? Then let's chat!</h2>
+<footer class="contact">
+  <svg class="trail" viewBox="0 0 1120 80" aria-hidden="true"><path d="M4 62C120 14 210 14 300 44S470 82 540 42 590 -14 560 -2 560 70 690 58 850 12 950 14 1052 34 1062 66"/><path class="tip" d="M1051 61C1056 65 1060 70 1063.5 76 1065 69 1068 63 1073 58"/></svg>
+  <svg class="trail small" viewBox="0 0 310 80" aria-hidden="true"><path d="M3 58C40 30 78 34 100 50S150 66 158 38 132 14 130 36 160 66 204 50 270 28 306 40"/></svg>
+  <h2>Interested? Then let's&nbsp;chat!</h2>
   <ul>
-    <li><a href="https://www.linkedin.com/in/katelynlikl/">LinkedIn</a></li>
-    <li><a href="mailto:katelynli.kl@gmail.com">Email</a></li>
-    <li><a href="https://drive.google.com/file/d/1JFTkwOml2Ju-NkgLOZO58YmglvPXTqaW/view?usp=sharing">Resume</a></li>
+    <li><a href="https://www.linkedin.com/in/katelynlikl/">LinkedIn<svg viewBox="0 0 80 8" preserveAspectRatio="none" aria-hidden="true"><path d="M1.5 4.8C6 1.5 9.5 1.7 13 4.4S20.5 7 24.5 4 32 1.7 36 4.5 43.5 6.8 47.5 3.9 55 1.8 59 4.6 67 6.6 78.5 2.8"/></svg></a></li>
+    <li><a href="mailto:katelynli.kl@gmail.com">Email<svg viewBox="0 0 80 8" preserveAspectRatio="none" aria-hidden="true"><path d="M1.5 4.8C6 1.5 9.5 1.7 13 4.4S20.5 7 24.5 4 32 1.7 36 4.5 43.5 6.8 47.5 3.9 55 1.8 59 4.6 67 6.6 78.5 2.8"/></svg></a></li>
+    <li><a href="https://drive.google.com/file/d/1JFTkwOml2Ju-NkgLOZO58YmglvPXTqaW/view?usp=sharing">Resume<svg viewBox="0 0 80 8" preserveAspectRatio="none" aria-hidden="true"><path d="M1.5 4.8C6 1.5 9.5 1.7 13 4.4S20.5 7 24.5 4 32 1.7 36 4.5 43.5 6.8 47.5 3.9 55 1.8 59 4.6 67 6.6 78.5 2.8"/></svg></a></li>
   </ul>
 </footer>
 <script src="site.js"></script>
